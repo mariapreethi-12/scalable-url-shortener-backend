@@ -1,0 +1,48 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: url-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/urlshortener}
+    username: ${SPRING_DATASOURCE_USERNAME:urluser}
+    password: ${SPRING_DATASOURCE_PASSWORD:urlpass}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+  data:
+    redis:
+      host: ${SPRING_REDIS_HOST:localhost}
+      port: ${SPRING_REDIS_PORT:6379}
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} level=%level service=${spring.application.name} trace=%X{traceId:-} span=%X{spanId:-} logger=%logger{36} msg=%msg%n"
+
+app:
+  public-base-url: ${APP_PUBLIC_BASE_URL:http://localhost:8080}
+  redis:
+    url-cache-ttl: ${APP_REDIS_URL_CACHE_TTL:15m}
+  kafka:
+    click-topic: ${APP_KAFKA_CLICK_TOPIC:url-clicks}
+  rate-limit:
+    create-url:
+      max-requests: ${APP_RATE_LIMIT_CREATE_MAX_REQUESTS:20}
+      window: ${APP_RATE_LIMIT_CREATE_WINDOW:1m}
